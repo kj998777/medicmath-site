@@ -119,7 +119,7 @@ export const defaultContent: SiteContent = {
   ],
   tuition: {
     rows: [
-      { subject: "중등보습(수학)", schedule: "주 5회", minutes: "2,410분", fee: "350,000원" },
+      { subject: "중등보습(수학)", schedule: "주 3회", minutes: "2,410분", fee: "350,000원" },
       { subject: "고등보습(수학)", schedule: "주 2회", minutes: "2,730분", fee: "450,000원" },
     ],
     appliedFrom: "2026-05-08",
