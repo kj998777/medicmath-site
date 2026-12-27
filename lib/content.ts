@@ -110,6 +110,19 @@ export function sanitizeContent(raw: unknown): SiteContent {
       enrolled: count(x.enrolled),
       capacity: count(x.capacity),
     })),
+    timetable: (() => {
+      const t = (r.timetable && typeof r.timetable === "object" ? r.timetable : {}) as Record<string, unknown>;
+      return {
+        title: str(t.title, d.timetable.title, MAX.short),
+        note: str(t.note, d.timetable.note, MAX.mid),
+        rows: list(t.rows, 10, d.timetable.rows, (x) => ({
+          name: str(x.name, "", 30),
+          days: str(x.days, "", 20),
+          time: str(x.time, "", 30),
+          detail: str(x.detail, "", MAX.short),
+        })),
+      };
+    })(),
     teachers: list(r.teachers, LIMITS.teachers, d.teachers, (x) => ({
       name: str(x.name, "", MAX.short),
       grades: str(x.grades, "", MAX.short),

@@ -477,6 +477,46 @@ export default function ContentEditor({ initial, loadedAt }: { initial: SiteCont
         )}
       </Section>
 
+      <Section title="시간표 (수업 안내 카드 아래)">
+        <p className="-mt-2 text-sm text-muted">수업 안내 카드 아래에 보여요. 줄을 모두 빼면 시간표가 사이트에서 사라져요. 요일 칸에 적은 월·화·수·목·금이 요일 표시로 켜져요.</p>
+        <div className="grid gap-3 md:grid-cols-[1fr_3fr]">
+          <Field label="제목">
+            <input className={inputCls} value={c.timetable.title} onChange={(e) => set("timetable", { ...c.timetable, title: e.target.value })} />
+          </Field>
+          <Field label="안내 문구">
+            <input className={inputCls} value={c.timetable.note} onChange={(e) => set("timetable", { ...c.timetable, note: e.target.value })} />
+          </Field>
+        </div>
+        {c.timetable.rows.map((t, i) => (
+          <div key={i} className="grid gap-3 border-t border-line pt-4 md:grid-cols-[1.2fr_1fr_1fr_2.4fr_auto]">
+            <Field label="반">
+              <input className={inputCls} value={t.name} onChange={(e) => set("timetable", { ...c.timetable, rows: c.timetable.rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
+            </Field>
+            <Field label="요일" hint="예: 월·수·금">
+              <input className={inputCls} value={t.days} onChange={(e) => set("timetable", { ...c.timetable, rows: c.timetable.rows.map((x, j) => (j === i ? { ...x, days: e.target.value } : x)) })} />
+            </Field>
+            <Field label="시간" hint="예: 12:00~15:00">
+              <input className={inputCls} value={t.time} onChange={(e) => set("timetable", { ...c.timetable, rows: c.timetable.rows.map((x, j) => (j === i ? { ...x, time: e.target.value } : x)) })} />
+            </Field>
+            <Field label="세부 시간" hint="비우면 안 보여요">
+              <input className={inputCls} value={t.detail} onChange={(e) => set("timetable", { ...c.timetable, rows: c.timetable.rows.map((x, j) => (j === i ? { ...x, detail: e.target.value } : x)) })} />
+            </Field>
+            <button type="button" className="self-end rounded border border-line px-3 py-2 text-sm" onClick={() => set("timetable", { ...c.timetable, rows: c.timetable.rows.filter((_, j) => j !== i) })}>
+              빼기
+            </button>
+          </div>
+        ))}
+        {c.timetable.rows.length < 10 && (
+          <button
+            type="button"
+            className="self-start rounded border border-dashed border-ink px-4 py-2 text-sm"
+            onClick={() => set("timetable", { ...c.timetable, rows: [...c.timetable.rows, { name: "", days: "", time: "", detail: "" }] })}
+          >
+            + 줄 추가
+          </button>
+        )}
+      </Section>
+
       <Section title="교습비 안내 (교습비 등 게시표)">
         <p className="-mt-2 text-sm text-muted">교육청에 등록한 값 그대로 적어 주세요. 법적으로 홈페이지에 표시해야 해서, 사이트 맨 아래에 작은 글씨로 보여요.</p>
         {c.tuition.rows.map((t, i) => (

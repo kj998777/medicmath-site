@@ -11,6 +11,10 @@ export type Program = { badge: string; highlight: boolean; title: string; body: 
 // 교습비 등 게시표(학원법에 따라 홈페이지에도 표시) — 교육청에 등록한 값 그대로
 export type TuitionRow = { subject: string; schedule: string; minutes: string; fee: string };
 export type Tuition = { rows: TuitionRow[]; appliedFrom: string; note: string };
+// 시간표(수업 안내 카드 아래): 반 / 요일(예: 월·수·금 — 적힌 요일이 요일 표시로 켜진다) / 시간 / 세부 시간
+// rows가 비어 있으면 사이트에 시간표를 표시하지 않는다.
+export type TimetableRow = { name: string; days: string; time: string; detail: string };
+export type Timetable = { title: string; note: string; rows: TimetableRow[] };
 export type Teacher = { name: string; grades: string; career: string; photo: string };
 export type Review = { quote: string; who: string };
 // 성적 향상 사례: 누가(학교·학년) / 어떤 시험 / 이전 → 이후 / 걸린 기간 / 한마디
@@ -43,6 +47,7 @@ export type SiteContent = {
   rules: Rule[];
   steps: Step[];
   programs: Program[];
+  timetable: Timetable;
   teachers: Teacher[];
   reviews: Review[];
   cases: Case[];
@@ -89,10 +94,21 @@ export const defaultContent: SiteContent = {
     { badge: "중1 과정", highlight: false, title: "정확한 개념 · 어려운 문제를 대하는 태도", body: "시험 기간에는 학교 시험 범위를 확실하게 대비합니다. 다만 중학교 수학은 그 기간에 바짝 준비하면 원하는 점수가 나오는 시험이라, 메딕수학 중등부는 내신 점수에서 멈추지 않습니다. 평소에는 정의와 원리부터 정확히 세우는 개념 수업, 그리고 처음 보는 어려운 문제 앞에서도 쉽게 답지를 펴지 않고 끝까지 붙잡는 태도를 기릅니다. 고등학교에서 성적을 가르는 힘은 여기서 만들어집니다.", point: "", schedule: "", fee: "", enrolled: 0, capacity: 0 },
     { badge: "중2 과정", highlight: false, title: "정확한 개념 · 어려운 문제를 대하는 태도", body: "시험 기간에는 학교 시험 범위를 확실하게 대비합니다. 다만 중학교 수학은 그 기간에 바짝 준비하면 원하는 점수가 나오는 시험이라, 메딕수학 중등부는 내신 점수에서 멈추지 않습니다. 평소에는 정의와 원리부터 정확히 세우는 개념 수업, 그리고 처음 보는 어려운 문제 앞에서도 쉽게 답지를 펴지 않고 끝까지 붙잡는 태도를 기릅니다. 고등학교에서 성적을 가르는 힘은 여기서 만들어집니다.", point: "", schedule: "", fee: "", enrolled: 0, capacity: 0 },
     { badge: "중3 과정", highlight: false, title: "정확한 개념 + 고등 선행", body: "시험 기간에는 학교 내신을 확실하게 대비하고, 평소에는 중학교 개념을 정확히 마무리하면서 고등 과정을 선행합니다. 고등학교 시험지는 어려운 문항의 비중이 크게 늘어나기 때문에, 어려운 문제를 끝까지 붙잡는 습관을 고등학교에 올라가기 전에 만들어 둡니다.", point: "고등 선행 포함", schedule: "", fee: "", enrolled: 0, capacity: 0 },
-    { badge: "예비고1", highlight: true, title: "고1 과정 선행 · 고등학교 첫 시험 준비", body: "중학교 개념의 빈틈을 점검하고, 고1 공통수학을 정확한 개념부터 진도를 나갑니다. 메딕수학 자체 개발 학교별 기출분석 시스템 '메딕차트'로 제주 고등학교 기출을 미리 다뤄, 고등학교 첫 시험을 흔들림 없이 준비합니다.", point: "주 2회 · 5시간씩", schedule: "주 2회 · 회당 5시간 (방학 중 주 3회 · 회당 3시간)", fee: "", enrolled: 3, capacity: 5 },
-    { badge: "고1", highlight: false, title: "학교별 내신 완성", body: "메딕수학 자체 제작교재 및 매쓰플랫을 통한 학생 개별관리 시스템으로 정확한 개념 진도를 나가며, 메딕수학 자체 개발 학교별 기출분석 시스템인 '메딕차트'를 이용하여 학교별 기출문제 학습", point: "주 2회 · 5시간씩", schedule: "주 2회 · 회당 5시간 (방학 중 주 3회 · 회당 3시간)", fee: "", enrolled: 0, capacity: 0 },
-    { badge: "고2", highlight: false, title: "학교별 내신 완성", body: "메딕수학 자체 제작교재 및 매쓰플랫을 통한 학생 개별관리 시스템으로 정확한 개념 진도를 나가며, 메딕수학 자체 개발 학교별 기출분석 시스템인 '메딕차트'를 이용하여 학교별 기출문제 학습", point: "주 2회 · 5시간씩", schedule: "주 2회 · 회당 5시간 (방학 중 주 3회 · 회당 3시간)", fee: "", enrolled: 0, capacity: 0 },
+    { badge: "예비고1 · 공통수학", highlight: true, title: "고1 과정 선행 · 고등학교 첫 시험 준비", body: "중학교 개념의 빈틈을 점검하고, 고1 공통수학을 정확한 개념부터 진도를 나갑니다. 메딕수학 자체 개발 학교별 기출분석 시스템 '메딕차트'로 제주 고등학교 기출을 미리 다뤄, 고등학교 첫 시험을 흔들림 없이 준비합니다.", point: "주 2회 · 5시간씩", schedule: "주 2회 · 회당 5시간 (방학 중 주 3회 · 회당 3시간)", fee: "", enrolled: 4, capacity: 5 },
+    { badge: "고1 · 대수", highlight: false, title: "학교별 내신 완성", body: "메딕수학 자체 제작교재 및 매쓰플랫을 통한 학생 개별관리 시스템으로 정확한 개념 진도를 나가며, 메딕수학 자체 개발 학교별 기출분석 시스템인 '메딕차트'를 이용하여 학교별 기출문제 학습", point: "주 2회 · 5시간씩", schedule: "주 2회 · 회당 5시간 (방학 중 주 3회 · 회당 3시간)", fee: "", enrolled: 3, capacity: 5 },
+    { badge: "고2 · 확통 + 미적분Ⅱ", highlight: false, title: "학교별 내신 완성", body: "메딕수학 자체 제작교재 및 매쓰플랫을 통한 학생 개별관리 시스템으로 정확한 개념 진도를 나가며, 메딕수학 자체 개발 학교별 기출분석 시스템인 '메딕차트'를 이용하여 학교별 기출문제 학습. 확률과 통계만 수강하는 경우는 상담 후 결정합니다.", point: "주 2회 · 5시간씩", schedule: "주 2회 · 회당 5시간 (방학 중 주 3회 · 회당 3시간)", fee: "", enrolled: 2, capacity: 5 },
   ],
+  // 2026-12-27: 고등부 겨울방학 시간표(이은상 선생님). DB에 값이 있으면 그 값을 쓴다.
+  timetable: {
+    title: "고등부 겨울방학 시간표",
+    note: "1월 둘째 주부터 적용 예정입니다. 한 번 수업은 3시간으로, 수업 2시간 뒤 1시간은 학생이 스스로 문제를 풉니다.",
+    rows: [
+      { name: "공통수학", days: "월·수·금", time: "12:00~15:00", detail: "수업 12:00~14:00 · 문제 풀이 14:00~15:00" },
+      { name: "대수", days: "월·화·금", time: "15:30~18:30", detail: "수업 15:30~17:30 · 문제 풀이 17:30~18:30" },
+      { name: "확률과 통계", days: "화·목", time: "13:00~16:00", detail: "수업 13:00~15:00 · 문제 풀이 15:00~16:00" },
+      { name: "미적분Ⅱ", days: "목", time: "15:00~18:00", detail: "수업 15:00~17:00 · 문제 풀이 17:00~18:00" },
+    ],
+  },
   teachers: [
     { name: "이진 원장", grades: "초등학교 6학년, 중학교 1~3학년", career: "멘토아카데미 원장(직강)\n잇츠학원 원장(직강)\n메딕수학 원장(직강)\n누적 수강생 1,000명 돌파", photo: "" },
     { name: "이은상 선생님", grades: "고등학교 1~3학년", career: "제주의대 재학\n이진 원장에게 6년간 수학을 배움\n수능 수학 96점(백분위 99)\n서울대 통계학과·포스텍·제주의대 합격", photo: "" },

@@ -37,6 +37,9 @@ function ClockIcon() {
 
 const wrap = "mx-auto max-w-page px-5 md:px-24";
 
+// 시간표의 요일 표시(월~금). 줄의 요일 칸에 적힌 글자가 들어 있으면 켜진다.
+const WEEKDAYS = ["월", "화", "수", "목", "금"];
+
 // 수업 카드 오른쪽 위의 수강 인원 표시 (예: 3/5). 정원이 차면 "마감".
 function Seats({ enrolled, capacity }: { enrolled: number; capacity: number }) {
   const full = enrolled >= capacity;
@@ -517,6 +520,40 @@ export default async function Home() {
               </Reveal>
             ))}
           </div>
+
+          {/* 시간표 — 줄이 하나도 없으면 보이지 않는다 */}
+          {site.timetable.rows.length > 0 && (
+            <Reveal className="flex flex-col gap-4 border-t border-line pt-8 md:gap-7 md:pt-14">
+              <div className="flex flex-col gap-1.5 md:gap-2.5">
+                <h3 id="timetable" className="font-serif text-2xl font-bold md:text-[34px]">{site.timetable.title}</h3>
+                {site.timetable.note && <p className="text-sm leading-[1.7] text-muted md:text-base">{site.timetable.note}</p>}
+              </div>
+              <ul className="flex flex-col gap-3 md:gap-4">
+                {site.timetable.rows.map((t, i) => (
+                  <li key={i} className="flex flex-col gap-3 rounded-md border border-line bg-white p-5 md:flex-row md:items-center md:gap-8 md:rounded-lg md:px-9 md:py-6">
+                    <p className="text-lg font-semibold md:w-[190px] md:shrink-0 md:text-[22px]">{t.name}</p>
+                    <div className="flex gap-1.5" role="img" aria-label={`수업 요일 ${t.days}`}>
+                      {WEEKDAYS.map((d) => (
+                        <span
+                          key={d}
+                          className={
+                            "flex h-9 w-9 items-center justify-center rounded-sm text-sm font-semibold md:h-10 md:w-10 md:text-[15px] " +
+                            (t.days.includes(d) ? "bg-ink text-white" : "border border-line text-muted")
+                          }
+                        >
+                          {d}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex flex-col gap-0.5 md:ml-auto md:items-end">
+                      <p className="font-serif text-xl font-black tabular-nums md:text-2xl">{t.time}</p>
+                      {t.detail && <p className="text-[13px] text-muted md:text-sm">{t.detail}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          )}
         </section>
 
         {/* ADMISSION */}
